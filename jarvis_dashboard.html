@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S. — Personal AI Interface</title>
+<style>
+:root{--bg:#020914;--panel:rgba(4,24,46,.82);--line:#087db8;--cyan:#39dcff;--blue:#078dff;--muted:#8bbbd4;--green:#35f0b0}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% 45%,#082b4b 0%,#031426 38%,#010711 78%);color:#d9f7ff;font-family:Arial,Helvetica,sans-serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(35,157,220,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(35,157,220,.055) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(transparent,black 12%,black 88%,transparent)}
+header{display:flex;justify-content:space-between;align-items:center;padding:17px 25px;border-bottom:1px solid #087db8;box-shadow:0 4px 24px #007dff22;letter-spacing:2px;font-size:12px;color:var(--cyan)}
+.brand{font-size:21px;font-weight:700;letter-spacing:4px;text-shadow:0 0 14px var(--blue)}.status{color:var(--green)}
+main{max-width:1400px;margin:auto;padding:20px;display:grid;grid-template-columns: minmax(220px,1fr) minmax(300px,1.45fr) minmax(220px,1fr);gap:17px;align-items:stretch}
+.panel{background:var(--panel);border:1px solid #087db8;border-radius:12px;padding:16px;box-shadow:inset 0 0 22px #007dff0d,0 0 20px #007dff12;position:relative}
+.panel h2{font-size:12px;letter-spacing:2px;color:var(--cyan);margin:0 0 15px;text-transform:uppercase}
+.left,.right{display:flex;flex-direction:column;gap:17px}.conversation{min-height:280px;flex:1}.log{font-size:13px;line-height:1.55;color:#bfeaff;white-space:pre-wrap}.log p{margin:0 0 12px}.log b{color:var(--cyan)}
+.core-wrap{display:flex;align-items:center;justify-content:center;min-height:510px;position:relative}
+.core{width:min(66vw,390px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#0a4d7b 0%,#062544 42%,#031326 67%,transparent 69%);box-shadow:0 0 35px #008cff55,inset 0 0 35px #00bfff33}
+.core:before,.core:after{content:"";position:absolute;inset:3%;border:2px solid transparent;border-top-color:#43e7ff;border-bottom-color:#087dff;border-radius:50%;filter:drop-shadow(0 0 7px #00bfff);animation:spin 12s linear infinite}
+.core:after{inset:12%;border:1px dashed #27cfff;animation:spin 18s linear infinite reverse}
+.core-inner{width:55%;aspect-ratio:1;border-radius:50%;border:1px solid #4ce5ff88;display:grid;place-items:center;text-align:center;background:radial-gradient(circle,#0a5b8b,#031a31 70%);box-shadow:0 0 25px #00bfff66}
+.core-inner strong{font-size:clamp(20px,3vw,34px);letter-spacing:5px;text-shadow:0 0 18px #00cfff}.core-inner small{display:block;margin-top:9px;color:var(--cyan);letter-spacing:2px;font-size:10px}
+.core.listening{animation:pulse 1s ease-in-out infinite}.core.listening .core-inner{box-shadow:0 0 55px #00d9ff}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{filter:brightness(1.7)}}
+.metric{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0c4770;font-size:12px;color:var(--muted)}.metric b{color:#d7f8ff}
+.actions button,.send,.mic{background:#062a48;color:var(--cyan);border:1px solid #078dca;border-radius:7px;padding:11px 12px;cursor:pointer;font-weight:600;letter-spacing:.5px}
+.actions button{width:100%;text-align:left;margin:5px 0}.actions button:hover,.send:hover,.mic:hover{background:#08436a;box-shadow:0 0 15px #00aaff55}
+.chatbox{grid-column:1/-1;display:flex;gap:10px;align-items:center}.chatbox input{flex:1;min-width:0;background:#031426;border:1px solid #126b9b;color:#e5faff;padding:14px;border-radius:7px;font-size:14px;outline:none}.chatbox input:focus{border-color:var(--cyan);box-shadow:0 0 10px #00bfff44}.mic{font-size:18px;min-width:50px}.note{font-size:11px;color:#7ca9c2;line-height:1.5;margin-top:12px}.footer{text-align:center;color:#5592b1;letter-spacing:3px;font-size:10px;padding:12px 8px 22px}
+@media(max-width:850px){main{grid-template-columns:1fr 1fr}.core-wrap{grid-column:1/-1;grid-row:1;min-height:360px}.core{width:min(70vw,330px)}.left,.right{min-width:0}.chatbox{grid-column:1/-1}}
+@media(max-width:560px){header{padding:14px;letter-spacing:1px}.brand{font-size:17px}main{display:flex;flex-direction:column;padding:12px}.core-wrap{order:-1;min-height:300px}.core{width:270px}.conversation{min-height:180px}.chatbox{display:grid;grid-template-columns:1fr auto}.chatbox input{grid-column:1/-1}.footer{font-size:9px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">J.A.R.V.I.S.</div><div>PERSONAL AI INTERFACE · V1.0</div></div><div class="status">● INTERFACE ONLINE</div></header>
+<main>
+<section class="left">
+ <div class="panel"><h2>Voice interface</h2><button class="mic" id="mic" aria-label="Start microphone">🎙</button><div class="metric"><span>VOICE INPUT</span><b id="voiceState">STANDBY</b></div><p class="note">Tap the microphone to dictate. Browser speech recognition support varies.</p></div>
+ <div class="panel conversation"><h2>Conversation log</h2><div class="log" id="log"><p><b>J.A.R.V.I.S.:</b> Interface initialized. Awaiting connection to the AI core.</p></div></div>
+</section>
+<section class="core-wrap"><div class="core" id="core"><div class="core-inner"><div><strong>J.A.R.V.I.S.</strong><small id="coreState">SYSTEM READY</small></div></div></div></section>
+<section class="right">
+ <div class="panel"><h2>Quick access</h2><div class="actions"><button data-action="Web search">⌕ &nbsp; Web search</button><button data-action="Open applications">▣ &nbsp; Open applications</button><button data-action="System status">◉ &nbsp; System status</button><button data-action="Help">? &nbsp; Help</button></div><p class="note">These are interface shortcuts. Computer actions will be connected in a later stage.</p></div>
+ <div class="panel"><h2>System readout</h2><div class="metric"><span>AI CONNECTION</span><b>NOT CONNECTED</b></div><div class="metric"><span>VOICE OUTPUT</span><b id="ttsState">AVAILABLE</b></div><div class="metric"><span>INTERFACE</span><b>ONLINE</b></div></div>
+</section>
+<div class="panel chatbox"><input id="message" placeholder="Enter a command or message..." autocomplete="off"><button class="send" id="send">TRANSMIT ↗</button><button class="mic" id="speak" title="Read status aloud">🔊</button></div>
+</main>
+<div class="footer">INTELLIGENCE · ASSISTANCE · ALWAYS</div>
+<script>
+const log=document.getElementById('log'), input=document.getElementById('message');
+function add(who,msg){const p=document.createElement('p');const b=document.createElement('b');b.textContent=who+': ';p.append(b,document.createTextNode(msg));log.append(p);log.scrollTop=log.scrollHeight}
+function submit(){const v=input.value.trim();if(!v)return;add('YOU',v);add('J.A.R.V.I.S.','The dashboard is receiving your message. Connect an AI backend in the next step to enable real ChatGPT replies.');input.value=''}
+document.getElementById('send').onclick=submit;input.addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
+document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{input.value=btn.dataset.action;submit()});
+document.getElementById('speak').onclick=()=>{if(!('speechSynthesis'in window)){add('SYSTEM','Speech output is not supported in this browser.');return}const u=new SpeechSynthesisUtterance('JARVIS interface online. AI connection pending.');u.rate=0.96;speechSynthesis.speak(u)};
+const mic=document.getElementById('mic'), core=document.getElementById('core');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+mic.onclick=()=>{if(!SR){add('SYSTEM','Speech recognition is not supported in this browser. Try a compatible desktop browser.');return}
+ const r=new SR();r.lang='en-US';r.interimResults=false;r.maxAlternatives=1;
+ document.getElementById('voiceState').textContent='LISTENING';document.getElementById('coreState').textContent='VOICE ACTIVE';core.classList.add('listening');
+ r.onresult=e=>{input.value=e.results[0][0].transcript;submit()};
+ r.onerror=()=>add('SYSTEM','Microphone unavailable or permission denied. Check browser microphone access.');
+ r.onend=()=>{document.getElementById('voiceState').textContent='STANDBY';document.getElementById('coreState').textContent='SYSTEM READY';core.classList.remove('listening')};
+ try{r.start()}catch(e){add('SYSTEM','Could not start microphone. Please try again.')}
+};
+</script>
+</body></html>
